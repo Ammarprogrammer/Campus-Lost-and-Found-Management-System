@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_macros.html" import display_date, filter_form %}
+{% block title %}Home - Campus Lost and Found{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div>
+    <h1>Lost &amp; Found Items</h1>
+    <p class="muted">Browse reported items. Use filters to narrow results.</p>
+  </div>
+  <a class="btn-primary" href="{{ url_for('report_item') }}">+ Report Item</a>
+</section>
+
+<div class="desktop-filter-panel">
+  <section class="filter-card">
+    {{ filter_form(filters, categories, locations) }}
+  </section>
+</div>
+<details class="filter-disclosure">
+  <summary>Filters</summary>
+  <div class="filter-panel">
+    <section class="filter-card">
+      {{ filter_form(filters, categories, locations) }}
+    </section>
+  </div>
+</details>
+
+{% if items %}
+  <section class="cards-grid">
+    {% for item in items %}
+      <article class="item-card">
+        <div class="item-photo-wrap">
+          {% if item.photo_url %}
+            <img src="{{ item.photo_url }}" alt="Photo of {{ item.title }}" class="item-photo">
+          {% else %}
+            <div class="photo-fallback">Photo unavailable</div>
+          {% endif %}
+        </div>
+        <div class="item-body">
+          <div class="badge-row">
+            <span class="badge badge-{{ item.type }}">{{ item.type|capitalize }}</span>
+            <span class="badge badge-status-{{ item.status|lower }}">{{ item.status }}</span>
+          </div>
+          <h2 class="item-title"><a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.title }}</a></h2>
+          <p class="item-meta"><strong>Category:</strong> {{ item.category }}</p>
+          <p class="item-meta"><strong>Location:</strong> {{ item.location }}</p>
+          <p class="item-meta"><strong>Date:</strong> <time datetime="{{ item.date_lost_found }}">{{ display_date(item.date_lost_found) }}</time></p>
+          <p class="item-desc">{{ item.description }}</p>
+        </div>
+      </article>
+    {% endfor %}
+  </section>
+{% else %}
+  <div class="empty-state">
+    <p>No items found for the selected filters.</p>
+    <a class="btn-primary" href="{{ url_for('report_item') }}">Report an item</a>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Report Item - Campus Lost and Found{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div>
+    <h1>Report a Lost or Found Item</h1>
+    <p class="muted">Fill in the details below. Photo is required (JPG/PNG, max 2 MB).</p>
+  </div>
+</section>
+
+<section class="form-card">
+  <form method="post" enctype="multipart/form-data" class="form-grid item-form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <label>
+      Type
+      <select name="type" required>
+        <option value="">Select type</option>
+        <option value="lost" {% if form.type == 'lost' %}selected{% endif %}>Lost</option>
+        <option value="found" {% if form.type == 'found' %}selected{% endif %}>Found</option>
+      </select>
+    </label>
+
+    <label>
+      Title
+      <input type="text" name="title" value="{{ form.title }}" required minlength="3" maxlength="100" placeholder="e.g. Black wallet">
+    </label>
+
+    <label>
+      Category
+      <select name="category" required>
+        <option value="">Select category</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}" {% if form.category == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>
+      Location
+      <select name="location" required>
+        <option value="">Select location</option>
+        {% for loc in locations %}
+          <option value="{{ loc }}" {% if form.location == loc %}selected{% endif %}>{{ loc }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>
+      Date Lost/Found
+      <input type="date" name="date_lost_found" value="{{ form.date_lost_found }}" required>
+    </label>
+
+    <label class="full-field">
+      Description
+      <textarea name="description" rows="4" required minlength="5" maxlength="500" placeholder="Describe the item clearly.">{{ form.description }}</textarea>
+      <span class="field-hint">Max 500 characters. Include helpful details.</span>
+    </label>
+
+    <label class="full-field upload-field">
+      Photo (JPG/PNG, max 2 MB)
+      <input type="file" name="photo" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required>
+    </label>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">Submit Report</button>
+      <a class="btn-secondary" href="{{ url_for('home') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

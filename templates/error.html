@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Error - Campus Lost and Found{% endblock %}
+{% block content %}
+<section class="empty-state error-state">
+  <h1>Something went wrong</h1>
+  <p>{{ message }}</p>
+  <p><a class="btn-primary inline-btn" href="{{ url_for('home') }}">Go to Home</a></p>
+</section>
+{% endblock %}

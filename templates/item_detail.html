@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_macros.html" import display_date %}
+{% block title %}{{ item.title }} - Campus Lost and Found{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div>
+    <a class="back-link" href="{{ url_for('home') }}">&larr; Back to Home</a>
+    <h1>{{ item.title }}</h1>
+    <div class="badge-row">
+      <span class="badge badge-{{ item.type }}">{{ item.type|capitalize }}</span>
+      <span class="badge badge-status-{{ item.status|lower }}">{{ item.status }}</span>
+    </div>
+  </div>
+  {% if is_owner or current_user.is_admin %}
+    <a class="btn-secondary" href="{{ url_for('edit_item', item_id=item.id) }}">Edit Report</a>
+  {% endif %}
+</section>
+
+<section class="detail-card detail-layout">
+  <div class="detail-photo">
+    {% if photo_url %}
+      <img src="{{ photo_url }}" alt="Photo of {{ item.title }}" class="detail-photo-img">
+    {% else %}
+      <div class="photo-fallback">Photo unavailable</div>
+    {% endif %}
+  </div>
+  <div class="detail-info">
+    <p class="item-meta"><strong>Category:</strong> {{ item.category }}</p>
+    <p class="item-meta"><strong>Location:</strong> {{ item.location }}</p>
+    <p class="item-meta"><strong>Date Lost/Found:</strong> <time datetime="{{ item.date_lost_found }}">{{ display_date(item.date_lost_found) }}</time></p>
+    <p class="item-meta"><strong>Status:</strong> {{ item.status }}</p>
+    <p class="item-desc">{{ item.description }}</p>
+  </div>
+</section>
+
+{% if item.type == 'found' %}
+  <section class="detail-card claim-section">
+    <h2 class="section-title">Claim This Item</h2>
+    {% if is_owner %}
+      <p class="muted">This is your report. You cannot claim your own item.</p>
+    {% elif own_claim %}
+      <p><strong>Your claim status:</strong> <span class="badge badge-claim-{{ own_claim.status|lower }}">{{ own_claim.status }}</span></p>
+      <p class="item-desc"><strong>Your proof:</strong> {{ own_claim.proof_text }}</p>
+    {% elif approved_claim %}
+      <p class="muted">A claim for this item has already been approved. No new claims are accepted.</p>
+    {% elif item.status != 'Open' %}
+      <p class="muted">This item is no longer open for claims.</p>
+    {% elif can_claim %}
+      <p class="muted">If this item belongs to you, describe unique details only the owner would know.</p>
+      <form method="post" action="{{ url_for('submit_claim', item_id=item.id) }}" class="form-grid" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>
+          Written Proof
+          <textarea name="proof_text" rows="4" required minlength="20" maxlength="500" placeholder="e.g. My laptop has a silver cover with a blue sticker and a cracked corner...">{{ form.proof_text if form is defined else '' }}</textarea>
+          <span class="field-hint">20 to 500 characters. Visible only to you and the admin.</span>
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Submit Claim</button>
+        </div>
+      </form>
+    {% endif %}
+
+    {% if current_user.is_admin and current_claim %}
+      <div class="admin-proof-box">
+        <h3 class="section-title">Claimant Proof (Admin Only)</h3>
+        <p class="item-meta"><strong>Status:</strong> <span class="badge badge-claim-{{ current_claim.status|lower }}">{{ current_claim.status }}</span></p>
+        <p class="item-desc">{{ current_claim.proof_text }}</p>
+      </div>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}

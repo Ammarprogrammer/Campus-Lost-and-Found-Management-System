@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Register - Campus Lost and Found{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <h1>Create Account</h1>
+  <p class="muted">Register with your university details.</p>
+  <form method="post" class="form-grid" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>
+      Full Name
+      <input type="text" name="name" value="{{ form.name }}" required minlength="2" maxlength="80">
+    </label>
+    <label>
+      Roll Number
+      <input type="text" name="roll_no" value="{{ form.roll_no }}" required maxlength="20" placeholder="e.g. 2024F-CS-001" pattern="\d{4}[FSfs]-[A-Za-z]{2,8}-\d{3}">
+      <span class="field-hint">Format: YYYY + F/S + Department + 3-digit roll (2024F-CS-001)</span>
+    </label>
+    <label>
+      Email
+      <input type="email" name="email" value="{{ form.email }}" required maxlength="120" autocomplete="email">
+    </label>
+    <label>
+      Password
+      <input type="password" name="password" required minlength="8" autocomplete="new-password">
+    </label>
+    <label>
+      Confirm Password
+      <input type="password" name="confirm_password" required minlength="8" autocomplete="new-password">
+    </label>
+    <button type="submit" class="btn-primary">Register</button>
+  </form>
+  <p class="form-footer">Already have an account? <a href="{{ url_for('login') }}">Login here</a>.</p>
+</section>
+{% endblock %}

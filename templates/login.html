@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Login - Campus Lost and Found{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <h1>Login</h1>
+  <p class="muted">Sign in to report and manage lost &amp; found items.</p>
+  <form method="post" class="form-grid" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>
+      Email
+      <input type="email" name="email" value="{{ form.email }}" required maxlength="120" autocomplete="email">
+    </label>
+    <label>
+      Password
+      <input type="password" name="password" required minlength="8" autocomplete="current-password">
+    </label>
+    <button type="submit" class="btn-primary">Login</button>
+  </form>
+  <p class="form-footer">No account? <a href="{{ url_for('register') }}">Register here</a>.</p>
+</section>
+{% endblock %}

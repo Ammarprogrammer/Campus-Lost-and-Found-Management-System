@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Edit Item - Campus Lost and Found{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div>
+    <h1>Edit Report</h1>
+    <p class="muted">Update the details below. Leave photo blank to keep the current one.</p>
+  </div>
+</section>
+
+<section class="form-card">
+  {% if photo_url %}
+    <div class="current-photo-wrap">
+      <span class="muted">Current photo:</span>
+      <img src="{{ photo_url }}" alt="Current photo" class="thumb-photo">
+    </div>
+  {% endif %}
+  <form method="post" enctype="multipart/form-data" class="form-grid item-form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <label>
+      Type
+      <select name="type" required>
+        <option value="">Select type</option>
+        <option value="lost" {% if form.type == 'lost' %}selected{% endif %}>Lost</option>
+        <option value="found" {% if form.type == 'found' %}selected{% endif %}>Found</option>
+      </select>
+    </label>
+
+    <label>
+      Title
+      <input type="text" name="title" value="{{ form.title }}" required minlength="3" maxlength="100">
+    </label>
+
+    <label>
+      Category
+      <select name="category" required>
+        <option value="">Select category</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}" {% if form.category == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>
+      Location
+      <select name="location" required>
+        <option value="">Select location</option>
+        {% for loc in locations %}
+          <option value="{{ loc }}" {% if form.location == loc %}selected{% endif %}>{{ loc }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>
+      Date Lost/Found
+      <input type="date" name="date_lost_found" value="{{ form.date_lost_found }}" required>
+    </label>
+
+    <label class="full-field">
+      Description
+      <textarea name="description" rows="4" required minlength="5" maxlength="500">{{ form.description }}</textarea>
+    </label>
+
+    <label class="full-field upload-field">
+      Replace Photo (optional, JPG/PNG, max 2 MB)
+      <input type="file" name="photo" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+    </label>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">Save Changes</button>
+      <a class="btn-secondary" href="{{ url_for('my_reports') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

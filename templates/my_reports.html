@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% from "_macros.html" import display_date %}
+{% block title %}My Reports - Campus Lost and Found{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div>
+    <h1>My Reports</h1>
+    <p class="muted">Manage items you reported and check your claim status.</p>
+  </div>
+  <a class="btn-primary" href="{{ url_for('report_item') }}">+ Report Item</a>
+</section>
+
+<section class="table-card">
+  <h2 class="section-title">Items I Reported</h2>
+  {% if items %}
+    <div class="table-scroll responsive-table">
+      <table class="data-table my-reports-table">
+        <thead>
+          <tr>
+            <th>Photo</th>
+            <th>Title</th>
+            <th>Type</th>
+            <th>Category</th>
+            <th>Location</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td data-label="Photo">
+                {% if item.photo_url %}
+                  <img src="{{ item.photo_url }}" alt="Photo of {{ item.title }}" class="thumb-photo">
+                {% else %}
+                  <span class="muted">No photo</span>
+                {% endif %}
+              </td>
+              <td data-label="Title"><a href="{{ url_for('item_detail', item_id=item.id) }}"><strong>{{ item.title }}</strong></a><div class="small-muted">{{ item.description }}</div></td>
+              <td data-label="Type"><span class="badge badge-{{ item.type }}">{{ item.type|capitalize }}</span></td>
+              <td data-label="Category">{{ item.category }}</td>
+              <td data-label="Location">{{ item.location }}</td>
+              <td data-label="Date"><time datetime="{{ item.date_lost_found }}">{{ display_date(item.date_lost_found) }}</time></td>
+              <td data-label="Status"><span class="badge badge-status-{{ item.status|lower }}">{{ item.status }}</span></td>
+              <td class="actions-cell" data-label="Actions">
+                <a class="btn-small" href="{{ url_for('edit_item', item_id=item.id) }}">Edit</a>
+                <form method="post" action="{{ url_for('delete_item', item_id=item.id) }}" class="inline-form" onsubmit="return confirm('Delete this item and its claims?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button type="submit" class="btn-small btn-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>You have not reported any items yet.</p>
+      <a class="btn-primary" href="{{ url_for('report_item') }}">Report your first item</a>
+    </div>
+  {% endif %}
+</section>
+
+<section class="table-card">
+  <h2 class="section-title">My Claims</h2>
+  {% if my_claims %}
+    <div class="table-scroll responsive-table">
+      <table class="data-table my-reports-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Claim Status</th>
+            <th>Submitted On</th>
+            <th>Your Proof</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for claim in my_claims %}
+            <tr>
+              <td data-label="Item"><a href="{{ url_for('item_detail', item_id=claim.item_id) }}">{{ claim.item_title }}</a></td>
+              <td data-label="Claim Status"><span class="badge badge-claim-{{ claim.status|lower }}">{{ claim.status }}</span></td>
+              <td data-label="Submitted"><time datetime="{{ claim.created_at }}">{{ display_date(claim.created_at) }}</time></td>
+              <td data-label="Your Proof"><div class="small-muted">{{ claim.proof_text }}</div></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>You have not made any claims yet.</p>
+      <a class="btn-secondary" href="{{ url_for('home') }}">Browse items</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>{% block title %}Campus Lost and Found{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <div class="brand">
+        <a class="brand-title" href="{{ url_for('home') }}">Campus Lost &amp; Found</a>
+        <div class="brand-subtitle">Sir Syed University of Engineering &amp; Technology</div>
+      </div>
+      <input class="menu-toggle" type="checkbox" id="menu-toggle">
+      <label class="menu-button" for="menu-toggle">
+        <span class="menu-icon" aria-hidden="true"><span></span></span>
+        <span class="sr-only">Toggle navigation</span>
+      </label>
+      <nav class="main-nav" aria-label="Main navigation">
+        {% if current_user %}
+          <a href="{{ url_for('home') }}" {% if request.endpoint in ['home', 'item_detail'] %}aria-current="page"{% endif %}>Home</a>
+          <a href="{{ url_for('report_item') }}" {% if request.endpoint == 'report_item' %}aria-current="page"{% endif %}>Report Item</a>
+          <a href="{{ url_for('my_reports') }}" {% if request.endpoint in ['my_reports', 'edit_item'] %}aria-current="page"{% endif %}>My Reports</a>
+          {% if current_user.is_admin %}
+            <a href="{{ url_for('admin_dashboard') }}" {% if request.endpoint == 'admin_dashboard' %}aria-current="page"{% endif %}>Admin</a>
+          {% endif %}
+          <form class="inline-form" method="post" action="{{ url_for('logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="link-button">Logout</button>
+          </form>
+          <span class="nav-user">Hi, {{ current_user.name }}</span>
+        {% else %}
+          <a href="{{ url_for('login') }}" {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>Login</a>
+          <a href="{{ url_for('register') }}" {% if request.endpoint == 'register' %}aria-current="page"{% endif %}>Register</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Campus Lost and Found Management System - Sir Syed University of Engineering &amp; Technology</p>
+    </div>
+  </footer>
+</body>
+</html>

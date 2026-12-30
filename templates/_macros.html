@@ -1,0 +1,52 @@
+{% macro display_date(value) -%}
+  {%- set date_text = value|string -%}
+  {%- set month_names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] -%}
+  {{- date_text[8:10] }} {{ month_names[date_text[5:7]|int - 1] }} {{ date_text[0:4] -}}
+{%- endmacro %}
+
+{% macro filter_form(filters, categories, locations) -%}
+  <form method="get" class="filter-grid">
+    <label>
+      Search
+      <input type="text" name="q" value="{{ filters.q }}" placeholder="Title, description, location">
+    </label>
+    <label>
+      Type
+      <select name="type">
+        <option value="all" {% if filters.type == 'all' %}selected{% endif %}>All</option>
+        <option value="lost" {% if filters.type == 'lost' %}selected{% endif %}>Lost</option>
+        <option value="found" {% if filters.type == 'found' %}selected{% endif %}>Found</option>
+      </select>
+    </label>
+    <label>
+      Category
+      <select name="category">
+        <option value="all" {% if filters.category == 'all' %}selected{% endif %}>All</option>
+        {% for category in categories %}
+          <option value="{{ category }}" {% if filters.category == category %}selected{% endif %}>{{ category }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      Location
+      <select name="location">
+        <option value="all" {% if filters.location == 'all' %}selected{% endif %}>All</option>
+        {% for location in locations %}
+          <option value="{{ location }}" {% if filters.location == location %}selected{% endif %}>{{ location }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      Status
+      <select name="status">
+        <option value="Open" {% if filters.status == 'Open' %}selected{% endif %}>Open</option>
+        <option value="Returned" {% if filters.status == 'Returned' %}selected{% endif %}>Returned</option>
+        <option value="All" {% if filters.status == 'All' %}selected{% endif %}>All</option>
+      </select>
+    </label>
+    <div class="filter-actions">
+      <button type="submit" class="btn-primary">Apply</button>
+      <a class="btn-secondary" href="{{ url_for('home') }}">Reset</a>
+    </div>
+  </form>
+{%- endmacro %}
