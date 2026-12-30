@@ -4,6 +4,8 @@ A web app for students to report lost or found belongings, search campus
 reports, and submit claims for found items. Administrators review claims and
 manage reports.
 
+**Live app:** <https://campus-lost-and-found-management-sy-tau.vercel.app/>
+
 ## Contents
 
 - [Features](#features)
